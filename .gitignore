@@ -1,7 +1,8 @@
-# Compiled output
+# Nestjs specific
 /dist
 /node_modules
 /build
+/tmp
 
 # Logs
 logs
@@ -12,58 +13,12 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
-# OS
-.DS_Store
-
-# Tests
-/coverage
-/.nyc_output
-
-# IDEs and editors
-/.idea
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# IDE - VSCode
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-
-# Environment variables
+# dotenv environment variable files
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.development
+.env.test
+.env.production
 
-# Database
-*.sqlite
-*.sqlite3
-*.db
-
-# Uploads
-/uploads
-/public/uploads
-
-# Documentation
-/documentation
-
-# Docker
-docker-compose.override.yml
-
-# Temporary files
-*.tmp
-*.temp
-.tmp
+# temp directory
 .temp
-
-# Package manager
-package-lock.json
-yarn.lock
-pnpm-lock.yaml
+.tmp
