@@ -1,8 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
-import { Connection } from 'typeorm';
-import { InjectConnection } from '@nestjs/typeorm';
+import { PrismaService } from '../../database/prisma/prisma.service';
 
 interface HealthStatus {
   status: string;
@@ -13,7 +12,7 @@ interface HealthStatus {
   services: {
     database: {
       status: string;
-      type?: string;
+      type: string;
     };
   };
 }
@@ -23,7 +22,7 @@ interface HealthStatus {
 export class HealthController {
   constructor(
     private configService: ConfigService,
-    @InjectConnection() private connection: Connection,
+    private prisma: PrismaService,
   ) {}
 
   @Get()
@@ -32,17 +31,17 @@ export class HealthController {
   @ApiResponse({ status: 503, description: 'Service is unhealthy' })
   async check(): Promise<HealthStatus> {
     const dbStatus = await this.checkDatabase();
-    
+
     return {
       status: dbStatus ? 'healthy' : 'unhealthy',
       timestamp: new Date().toISOString(),
       uptime: process.uptime(),
-      environment: this.configService.get('app.environment'),
-      version: this.configService.get('app.version'),
+      environment: this.configService.get('app.environment') || 'development',
+      version: this.configService.get('app.version') || '1.0.0',
       services: {
         database: {
           status: dbStatus ? 'connected' : 'disconnected',
-          type: this.configService.get('database.type'),
+          type: 'postgresql',
         },
       },
     };
@@ -73,7 +72,7 @@ export class HealthController {
 
   private async checkDatabase(): Promise<boolean> {
     try {
-      await this.connection.query('SELECT 1');
+      await this.prisma.$queryRaw`SELECT 1`;
       return true;
     } catch (error) {
       return false;

@@ -6,11 +6,8 @@ import {
   Patch,
   Param,
   Delete,
-  UseGuards,
   Query,
   ParseUUIDPipe,
-  UseInterceptors,
-  ClassSerializerInterceptor,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -18,17 +15,14 @@ import {
   ApiTags,
   ApiOperation,
   ApiResponse,
-  ApiBearerAuth,
   ApiParam,
 } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { CreateUserDto, UpdateUserDto, ChangePasswordDto } from './dto/user.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
-import { User } from './entities/user.entity';
 
 @ApiTags('users')
 @Controller('users')
-@UseInterceptors(ClassSerializerInterceptor)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 

@@ -1,26 +1,28 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger, VersioningType } from '@nestjs/common';
+import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import * as compression from 'compression';
-import * as helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
+import compression from 'compression';
+import helmet from 'helmet';
 import { AppModule } from './app.module';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 
 async function bootstrap() {
-  const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const logger = app.get(Logger);
+  app.useLogger(logger);
+  app.flushLogs();
+
   const configService = app.get(ConfigService);
 
   // Get configuration values
-  const port = configService.get<number>('app.port');
-  const environment = configService.get<string>('app.environment');
+  const port = configService.get<number>('app.port')!;
+  const environment = configService.get<string>('app.environment')!;
   const corsEnabled = configService.get<boolean>('app.cors.enabled');
-  const corsOrigin = configService.get<string>('app.cors.origin');
+  const corsOrigin = configService.get<string>('app.cors.origin')!;
   const swaggerEnabled = configService.get<boolean>('app.swagger.enabled');
-  const swaggerPath = configService.get<string>('app.swagger.path');
+  const swaggerPath = configService.get<string>('app.swagger.path')!;
 
   // Security
   app.use(helmet());
@@ -57,21 +59,15 @@ async function bootstrap() {
     }),
   );
 
-  // Global filters
-  app.useGlobalFilters(new AllExceptionsFilter());
-
   // Global interceptors
-  app.useGlobalInterceptors(
-    new TransformInterceptor(),
-    new LoggingInterceptor(),
-  );
+  app.useGlobalInterceptors(new TransformInterceptor());
 
   // Swagger documentation
   if (swaggerEnabled && environment !== 'production') {
     const config = new DocumentBuilder()
-      .setTitle(configService.get<string>('app.name'))
+      .setTitle(configService.get<string>('app.name')!)
       .setDescription('API documentation')
-      .setVersion(configService.get<string>('app.version'))
+      .setVersion(configService.get<string>('app.version')!)
       .addBearerAuth()
       .addServer(`http://localhost:${port}`)
       .build();
@@ -103,6 +99,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((error) => {
-  Logger.error(`❌ Error starting server: ${error.message}`, error.stack, 'Bootstrap');
+  console.error(`❌ Error starting server: ${error.message}`, error.stack);
   process.exit(1);
 });
